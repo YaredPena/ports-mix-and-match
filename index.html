@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Network+ Port Matcher</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111827;
+      color: white;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 700px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .mode-buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .active {
+      background: #2563eb;
+      color: white;
+    }
+
+    .inactive {
+      background: #374151;
+      color: white;
+    }
+
+    .card {
+      background: #1f2937;
+      padding: 25px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .question {
+      font-size: 32px;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      background: #374151;
+      color: white;
+      padding: 14px;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+
+    .choice-btn:hover {
+      background: #4b5563;
+    }
+
+    .correct {
+      background: green !important;
+    }
+
+    .wrong {
+      background: crimson !important;
+    }
+
+    .score {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Network+ Port Matcher</h1>
+
+    <div class="mode-buttons">
+      <button id="nameToPortBtn" class="active">
+        Port Name → Number
+      </button>
+
+      <button id="portToNameBtn" class="inactive">
+        Number → Port Name
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="question" id="question"></div>
+
+      <div class="choices" id="choices"></div>
+    </div>
+
+    <div class="score">
+      Score:
+      <span id="score">0</span>
+    </div>
+  </div>
+
+  <script>
+    const ports = [
+      { name: "HTTP", port: "80" },
+      { name: "HTTPS", port: "443" },
+      { name: "SSH", port: "22" },
+      { name: "Telnet", port: "23" },
+      { name: "RDP", port: "3389" },
+      { name: "FTP", port: "20/21" },
+      { name: "SFTP", port: "22" },
+      { name: "TFTP", port: "69" },
+      { name: "SMTP", port: "25" },
+      { name: "POP3", port: "110" },
+      { name: "IMAP", port: "143" },
+      { name: "DNS", port: "53" },
+      { name: "DHCP", port: "67/68" },
+      { name: "SNMP", port: "161/162" },
+      { name: "LDAP", port: "389" },
+      { name: "LDAPS", port: "636" },
+      { name: "NTP", port: "123" },
+      { name: "Syslog", port: "514" },
+      { name: "SMB", port: "445" },
+      { name: "NetBIOS", port: "137-139" }
+    ];
+
+    let mode = "nameToPort";
+    let score = 0;
+    let currentAnswer = "";
+
+    const questionEl = document.getElementById("question");
+    const choicesEl = document.getElementById("choices");
+    const scoreEl = document.getElementById("score");
+
+    const nameBtn = document.getElementById("nameToPortBtn");
+    const portBtn = document.getElementById("portToNameBtn");
+
+    nameBtn.addEventListener("click", () => {
+      mode = "nameToPort";
+      nameBtn.className = "active";
+      portBtn.className = "inactive";
+      generateQuestion();
+    });
+
+    portBtn.addEventListener("click", () => {
+      mode = "portToName";
+      portBtn.className = "active";
+      nameBtn.className = "inactive";
+      generateQuestion();
+    });
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function generateQuestion() {
+      choicesEl.innerHTML = "";
+
+      const randomPort = ports[Math.floor(Math.random() * ports.length)];
+
+      let correct;
+      let question;
+
+      if (mode === "nameToPort") {
+        question = randomPort.name;
+        correct = randomPort.port;
+      } else {
+        question = randomPort.port;
+        correct = randomPort.name;
+      }
+
+      currentAnswer = correct;
+
+      questionEl.textContent = question;
+
+      let wrongAnswers = ports
+        .map(p => mode === "nameToPort" ? p.port : p.name)
+        .filter(answer => answer !== correct);
+
+      wrongAnswers = shuffle(wrongAnswers).slice(0, 3);
+
+      const allChoices = shuffle([correct, ...wrongAnswers]);
+
+      allChoices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.textContent = choice;
+        btn.className = "choice-btn";
+
+        btn.addEventListener("click", () => {
+          if (choice === currentAnswer) {
+            btn.classList.add("correct");
+            score++;
+            scoreEl.textContent = score;
+          } else {
+            btn.classList.add("wrong");
+          }
+
+          setTimeout(generateQuestion, 800);
+        });
+
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    generateQuestion();
+  </script>
+
+</body>
+</html>
